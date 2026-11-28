@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Morning Round</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm, quiet, a little warm — a paper you finish in ten minutes.
+IDEA: a folded broadsheet, read one page at a time on e-ink.
+PICTURE: a line-drawn seal pup, Pebble, on the front page.
+COLOUR and TYPE: pure black on white for e-ink; Caslon for reading, Franklin for labels.
+LAYOUT: one narrow column, one section per page, Previous / Next at the foot.
+*/
+:root{--bg:#fff;--ink:#111;--soft:#555;--rule:#111;--tint:#f1f1f1}
+:root[data-theme=dark]{--bg:#141414;--ink:#eee;--soft:#aaa;--rule:#eee;--tint:#222}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141414;--ink:#eee;--soft:#aaa;--rule:#eee;--tint:#222}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Libre Caslon Text",Georgia,"Times New Roman",serif;overflow-x:hidden}
+.wrap{max-width:680px;margin:0 auto;padding:22px 20px 40px}
+.lab{font-family:"Libre Franklin",Arial,sans-serif;font-weight:700;font-size:13px;letter-spacing:0;color:var(--soft)}
+.mast{text-align:center;border-bottom:3px double var(--rule);padding-bottom:10px;margin-bottom:6px}
+.mast h1{font-size:44px;line-height:1.05;margin:4px 0 2px;font-weight:700}
+.mast .sub{font-style:italic;color:var(--soft);font-size:15px}
+.dateline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-bottom:1px solid var(--rule);padding:6px 0;margin-bottom:18px}
+h2{font-size:30px;line-height:1.12;margin:6px 0 10px;font-weight:700}
+h3{font-family:"Libre Franklin",Arial,sans-serif;font-size:15px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.dek{font-style:italic;color:var(--soft);font-size:17px}
+.pg{display:block;border-top:1px solid var(--rule);padding-top:14px;margin-top:26px}
+.paged .pg{display:none;border-top:0;margin-top:0;padding-top:0}
+.paged .pg.on{display:block}
+.pebble{display:flex;gap:14px;align-items:center;border:1px solid var(--rule);padding:12px;margin:0 0 18px}
+.pebble svg{flex:none;width:104px;height:78px}
+.pebble p{margin:0 0 6px;font-size:16px}
+.toc{list-style:none;padding:0;margin:0}
+.toc li{border-bottom:1px solid #bbb;padding:10px 0;display:flex;gap:12px}
+.toc .lab{flex:none;width:92px;padding-top:3px}
+.toc a{color:var(--ink);text-decoration:none;font-size:17px;line-height:1.35}
+.toc a:hover{text-decoration:underline}
+.box{background:var(--tint);padding:12px 14px;margin:0 0 16px}
+.box p:last-child{margin:0}
+ul.plain{margin:0 0 14px;padding-left:20px}
+ul.plain li{margin-bottom:4px}
+.sched{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:14px}
+.sched td{border-bottom:1px solid #bbb;padding:7px 0;vertical-align:top}
+.sched td:first-child{white-space:nowrap;width:5.5em;font-family:"Libre Franklin",Arial,sans-serif;font-weight:700;font-size:14px;padding-top:9px}
+.src{font-size:14px;color:var(--soft)}
+.src a{color:var(--soft)}
+a{color:var(--ink)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px;border-top:1px solid var(--rule);padding-top:12px}
+button{font:700 15px "Libre Franklin",Arial,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.fill{background:var(--ink);color:var(--bg)}
+.reveal{margin-top:6px}
+.ans{display:none;border-left:3px solid var(--ink);padding-left:12px;margin-top:10px}
+.ans.on{display:block}
+/* puzzle */
+.grid{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;width:280px;max-width:100%;margin:10px auto 14px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.cell{height:52px;border:2px solid #999;display:flex;align-items:center;justify-content:center;font:700 24px "Libre Franklin",Arial,sans-serif;text-transform:uppercase}
+.cell.hit{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cell.near{border:2px dashed var(--ink);background:var(--tint)}
+.cell.miss{color:#888;border-color:#ddd}
+.kb{max-width:440px;margin:0 auto}
+.kr{display:flex;justify-content:center;gap:4px;margin-bottom:5px}
+.kr button{flex:1;padding:0;min-width:0;min-height:46px;font-size:15px;border-width:1px}
+.kr button.wide{flex:1.7;font-size:12px}
+.kr button.hit{background:var(--ink);color:var(--bg)}
+.kr button.near{border-style:dashed;border-width:2px}
+.kr button.miss{color:#aaa;border-color:#ddd}
+.msg{text-align:center;min-height:26px;font-family:"Libre Franklin",Arial,sans-serif;font-weight:700;font-size:15px}
+.key{font-size:14px;color:var(--soft);text-align:center}
+.foot{margin-top:30px;border-top:3px double var(--rule);padding-top:10px;font-size:14px;color:var(--soft);text-align:center}
+@media(max-width:420px){.mast h1{font-size:36px}h2{font-size:26px}body{font-size:17px}.cell{height:46px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="paper">
+
+<header class="mast">
+  <div class="lab">No. 001 · Sample edition</div>
+  <h1>The Morning Round</h1>
+  <div class="sub">A small morning paper, read in about ten minutes</div>
+</header>
+<div class="dateline lab"><span>Saturday 28 November 2026</span><span>Liverpool · 12° / 4° · heavy rain</span></div>
+
+<!-- FRONT PAGE -->
+<section class="pg" id="front">
+  <div class="pebble">
+    <svg viewBox="0 0 104 78" aria-label="Line drawing of Pebble the seal pup" role="img">
+      <path d="M8 60 Q6 34 30 28 Q44 12 62 18 Q84 22 90 44 Q96 62 80 66 L24 68 Q10 68 8 60 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="70" cy="34" r="3.2" fill="currentColor"/>
+      <circle cx="82" cy="36" r="3.2" fill="currentColor"/>
+      <path d="M75 42 q2 2 4 0" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M86 44 l12 -3 M86 46 l12 1 M70 44 l-12 -3 M70 46 l-12 1" stroke="currentColor" stroke-width="1"/>
+      <path d="M30 66 q-6 8 -14 6 M54 66 q4 8 12 6" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M2 74 H102" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+    </svg>
+    <div>
+      <div class="lab">Pebble's field notes · day 1</div>
+      <p id="pebbleNote">Pebble the seal pup has turned up on the front page and is hiding from the rain. Very sensible.</p>
+      <button id="feed" type="button">Give Pebble a fish</button>
+    </div>
+  </div>
+
+  <h3>Today at a glance</h3>
+  <table class="sched">
+    <tr><td>Weather</td><td>Heavy rain in Liverpool, worst around early afternoon, gusts up to 37 mph. Tomorrow turns brighter: sunny intervals, 10°.</td></tr>
+    <tr><td>Monday</td><td>ALL Haematology cases 10:00 · Fluke 1 &amp; 2 at 14:00 and 15:00 · Control of cattle helminths 16:00</td></tr>
+  </table>
+
+  <h3>In today's paper</h3>
+  <ul class="toc">
+    <li><span class="lab">Good news</span><a href="#good-news">The pheasant chick kept warm by a rubber glove</a></li>
+    <li><span class="lab">Vet world</span><a href="#vet-world">Wales sets out a new plan for bovine TB</a></li>
+    <li><span class="lab">Wild &amp; coastal</span><a href="#coastal">Skomer's seal pup season draws to a close</a></li>
+    <li><span class="lab">Year 3</span><a href="#year3">Pre-reading for Monday: haematology cases, fluke, cattle worms</a></li>
+    <li><span class="lab">Charity</span><a href="#charity">The RSPCA on a Budget that left pet owners out</a></li>
+    <li><span class="lab">Puzzle</span><a href="#puzzle">Hoofprint: guess the five-letter word</a></li>
+  </ul>
+</section>
+
+<!-- GOOD NEWS -->
+<section class="pg" id="good-news">
+  <div class="lab">01 · Good news</div>
+  <h2>The pheasant chick kept warm by a rubber glove</h2>
+  <p class="dek">Just down the road from you, Chester Zoo has had a rare breeding success.</p>
+  <p>Chester Zoo hatched two Malay peacock-pheasant chicks this year, and was the only zoo in Europe to breed the species at all. It's an endangered rainforest bird, squeezed out as its Malaysian habitat is cleared for plantations.</p>
+  <p>Both chicks had a rocky start. One came from an egg its first-time mother abandoned, and a bronze-tailed peacock-pheasant fostered it. The other's mother left the nest early, so keepers kept it warm with a rubber glove turned into a hot-water bottle.</p>
+  <p>Only around 15 of these birds live in European zoos, so every chick adds to an insurance population that could one day help the wild one.</p>
+  <p class="src">Source: <a href="https://www.goodgoodgood.co/articles/endangered-species-peacock-pheasant-chicks">Good Good Good</a>, 19 November 2026</p>
+</section>
+
+<!-- VET WORLD -->
+<section class="pg" id="vet-world">
+  <div class="lab">02 · Vet world</div>
+  <h2>Wales sets out a new plan for bovine TB</h2>
+  <p class="dek">A science-led strategy, and a profession asking for better evidence.</p>
+  <p>The Welsh Government has published a new strategy for tackling bovine TB. It says it will take a science-led, evidence-based approach built around three areas: cattle, people and wildlife.</p>
+  <p>The British Veterinary Association welcomed the focus but said evidence gaps remain. It wants more research into which targeted interventions work best in different settings, and close working between government, farmers, vets and rural communities.</p>
+  <p>The Welsh plan follows England's strategy from June 2026, which aims for TB-free status in England by 2038.</p>
+  <div class="box">
+    <div class="lab">Also this fortnight</div>
+    <ul class="plain">
+      <li>Two new reports show antibiotic use on UK farms falling overall (World AMR Awareness Week, 18–24 Nov).</li>
+      <li>A poultry housing order for bird flu is in force in England.</li>
+      <li>Vet groups are pressing the Government for parliamentary time to reform veterinary legislation.</li>
+    </ul>
+  </div>
+  <p class="dek">Worth knowing for: Public Health &amp; Epidemiology, and any interview question on One Health.</p>
+  <p class="src">Source: <a href="https://www.bva.co.uk/news-and-blog/news-article/new-science-led-strategy-to-tackle-bovine-tb-in-wales/">BVA</a>, 25 November 2026 · <a href="https://www.bva.co.uk/news-and-blog/news/interest/companion-animals">BVA news</a></p>
+</section>
+
+<!-- COASTAL -->
+<section class="pg" id="coastal">
+  <div class="lab">03 · Wild &amp; coastal</div>
+  <h2>Skomer's seal pup season draws to a close</h2>
+  <p class="dek">The last white-coats of the year are on the Pembrokeshire beaches.</p>
+  <p>Grey seals on Skomer pup from early August to late November, so the season is nearly over. They are some of the earliest-born grey seal pups in the UK. In Norfolk, by comparison, most pups arrive between November and January.</p>
+  <p>The colony is a recovery story. Systematic monitoring began in 1983, the year of the last annual cull, when 65 pups were born on the island. By 2019 that had risen to 238.</p>
+  <div class="box">
+    <div class="lab">If you're on the coast over Christmas</div>
+    <p>A lone pup is usually fine, because mothers leave them while they feed at sea. Watch from a distance, keep dogs well away and never touch one. If a seal looks injured or distressed, call the RSPCA on 0300 1234 999 or, in Pembrokeshire, Welsh Marine Life Rescue on 07970 285086.</p>
+  </div>
+  <p class="src">Sources: <a href="https://www.wildlifetrusts.org/node/2321902">The Wildlife Trusts</a> · <a href="https://www.nationaltrust.org.uk/visit/wales/marloes-sands-and-mere/seal-spotting-responsibly-in-west-wales">National Trust</a></p>
+</section>
+
+<!-- YEAR 3 -->
+<section class="pg" id="year3">
+  <div class="lab">04 · Year 3 · Pre-reading for Monday</div>
+  <h2>Monday's lectures, in five minutes</h2>
+  <p class="dek">Three things to know before each session, so the lecture is the second time you hear it.</p>
+
+  <h3>10:00 · Haematology cases (A37L)</h3>
+  <ul class="plain">
+    <li>The first question is always: <b>regenerative or not?</b> Use the absolute reticulocyte count, not the PCV on its own.</li>
+    <li>Regenerative usually means <b>blood loss or haemolysis</b>. Total protein helps tell them apart: it tends to drop with blood loss and stays normal with haemolysis.</li>
+    <li>Regeneration takes about 3–5 days to show, so <b>early blood loss can look non-regenerative</b>. Cats also release fewer aggregate reticulocytes than dogs.</li>
+  </ul>
+
+  <h3>14:00 &amp; 15:00 · Fluke 1 and 2</h3>
+  <ul class="plain">
+    <li><b>Life cycle:</b> eggs in faeces → miracidium → mud snail (<i>Galba truncatula</i>) → cercariae → metacercariae on grass → eaten → through the gut wall → across the peritoneum → through the liver → bile ducts.</li>
+    <li>The prepatent period is about <b>10–12 weeks</b>, so a faecal egg count misses the migrating stages that cause acute disease.</li>
+    <li><b>Diagnosis:</b> faecal sedimentation for eggs; coproantigen ELISA turns positive a few weeks before eggs appear; antibody serology shows exposure, not current infection.</li>
+  </ul>
+
+  <h3>16:00 · Control of cattle helminths</h3>
+  <ul class="plain">
+    <li>Builds on <i>Ostertagia</i>. <b>Type I</b> ostertagiosis hits calves in their first grazing season in summer and autumn. <b>Type II</b> comes from inhibited larvae emerging in late winter or spring.</li>
+    <li>The main idea is <b>refugia</b>: leaving some worms unexposed to drug slows resistance. Expect targeted and targeted-selective treatment, and warnings against dose-and-move.</li>
+    <li>In the UK, the framework is <b>COWS</b> (Control of Worms Sustainably). The faecal egg count reduction test checks whether a wormer is still working.</li>
+  </ul>
+
+  <h3>Fact of the day</h3>
+  <p>In sheep, <b>acute fasciolosis</b> hits in autumn and early winter. Large numbers of immature flukes migrate through the liver parenchyma at once, causing haemorrhage, anaemia and sudden death. The migration damage can also set off black disease (<i>Clostridium novyi</i> type B).</p>
+  <div class="box">
+    <div class="lab">Test yourself</div>
+    <p>Which flukicide would you choose for an acute outbreak, and why does the choice matter?</p>
+    <button class="reveal" type="button" data-for="a1">Show answer</button>
+    <div class="ans" id="a1"><p>Triclabendazole, because it kills early immature flukes (from about two days after infection) as well as adults. Most other flukicides only reach older stages, which aren't the ones causing acute disease. Triclabendazole resistance is now widespread, so treatment response needs checking.</p></div>
+  </div>
+</section>
+
+<!-- CHARITY -->
+<section class="pg" id="charity">
+  <div class="lab">05 · Charity &amp; business</div>
+  <h2>The RSPCA on a Budget that left pet owners out</h2>
+  <p class="dek">Rescue centres are full, and the charity says help didn't come.</p>
+  <p>The RSPCA said it was disappointed that the 2026 Budget offered nothing new for owners struggling with vet bills or pet food. It also warned that animal welfare charities are being left to absorb rising running costs.</p>
+  <p>Its Animal Kindness Index found that more than half of pet owners are worried about affording vet bills, and nearly one in five about paying for pet food. RSPCA officers are dealing with an average of 410 "multi-animal" incidents a month, each involving ten or more animals.</p>
+  <p>The charity argues that many call-outs could have been prevented if owners had support earlier, and that councils can't pick up the welfare work charities currently carry.</p>
+  <p class="dek">Worth knowing for: the cost-of-care debate after the CMA's vet market investigation.</p>
+  <p class="src">Source: <a href="https://www.expressandstar.com/news/pets-and-owners-forgotten-again-rspca-shares-disappointment-in-2026-budget-9316215">Express &amp; Star</a></p>
+</section>
+
+<!-- PUZZLE -->
+<section class="pg" id="puzzle">
+  <div class="lab">06 · Puzzle</div>
+  <h2>Hoofprint</h2>
+  <p class="dek">Guess today's five-letter animal-science word in six tries.</p>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="msg" id="msg"></div>
+  <div class="kb" id="kb"></div>
+  <p class="key">Solid square: right letter, right place · Dashed: in the word, wrong place · Grey: not in the word</p>
+</section>
+
+<div class="nav" id="nav" style="display:none">
+  <button type="button" id="prev">Previous</button>
+  <button type="button" id="home">Front page</button>
+  <button type="button" id="next" class="fill">Next page</button>
+</div>
+
+<div class="foot">The Morning Round · sample edition · sources linked on each page</div>
+</div>
+
+<script>
+(function(){
+  var paper=document.getElementById('paper');
+  var pages=[].slice.call(document.querySelectorAll('.pg'));
+  var ids=pages.map(function(p){return p.id;});
+  var nav=document.getElementById('nav');
+  var cur=0;
+  function store(k,v){try{if(v===undefined){return localStorage.getItem(k);}localStorage.setItem(k,v);}catch(e){return null;}}
+
+  function show(id){
+    var i=ids.indexOf(id); if(i<0)i=0; cur=i;
+    for(var j=0;j<pages.length;j++){pages[j].className=pages[j].className.replace(' on','')+(j===i?' on':'');}
+    document.getElementById('prev').disabled=(i===0);
+    document.getElementById('next').disabled=(i===pages.length-1);
+    document.getElementById('next').innerHTML=(i===pages.length-1)?'The end':'Next page';
+    window.scrollTo(0,0);
+  }
+  paper.className+=' paged'; nav.style.display='flex';
+  function fromHash(){show((location.hash||'#front').slice(1));}
+  window.addEventListener('hashchange',fromHash);
+  function go(i){var id=ids[i]; if(location.hash==='#'+id){show(id);}else{location.hash=id;}}
+  document.getElementById('prev').onclick=function(){if(cur>0)go(cur-1);};
+  document.getElementById('next').onclick=function(){if(cur<pages.length-1)go(cur+1);};
+  document.getElementById('home').onclick=function(){go(0);};
+  fromHash();
+
+  /* answer reveal */
+  var rv=document.querySelectorAll('.reveal');
+  for(var r=0;r<rv.length;r++){rv[r].onclick=function(){var a=document.getElementById(this.getAttribute('data-for'));var on=a.className.indexOf(' on')<0;a.className=on?'ans on':'ans';this.innerHTML=on?'Hide answer':'Show answer';};}
+
+  /* Pebble */
+  var notes=['Pebble ate the fish in one gulp and looks very pleased.','Pebble did a slow roll and is now napping on a rock.','Pebble is full. Pebble would still like another fish.'];
+  var fed=parseInt(store('pebbleFed')||'0',10)||0;
+  document.getElementById('feed').onclick=function(){
+    fed++; store('pebbleFed',String(fed));
+    document.getElementById('pebbleNote').innerHTML=notes[(fed-1)%notes.length]+' (Fish so far: '+fed+'.)';
+  };
+
+  /* Hoofprint */
+  var ANSWER='RUMEN', tries=[], curr='', done=false;
+  var grid=document.getElementById('grid'), msg=document.getElementById('msg'), kb=document.getElementById('kb');
+  var keyState={};
+  function score(g){
+    var res=['miss','miss','miss','miss','miss'], pool={}, i;
+    for(i=0;i<5;i++){if(g[i]===ANSWER[i]){res[i]='hit';}else{pool[ANSWER[i]]=(pool[ANSWER[i]]||0)+1;}}
+    for(i=0;i<5;i++){if(res[i]!=='hit'&&pool[g[i]]){res[i]='near';pool[g[i]]--;}}
+    return res;
+  }
+  var rank={miss:1,near:2,hit:3};
+  function draw(){
+    var h='';
+    for(var r=0;r<6;r++){
+      var word=r<tries.length?tries[r]:(r===tries.length?curr:''), sc=r<tries.length?score(tries[r]):null;
+      h+='<div class="row">';
+      for(var c=0;c<5;c++){h+='<div class="cell'+(sc?' '+sc[c]:'')+'">'+(word.charAt(c)||'')+'</div>';}
+      h+='</div>';
+    }
+    grid.innerHTML=h;
+    var rows=['QWERTYUIOP','ASDFGHJKL','+ZXCVBNM-'], k='';
+    for(var i=0;i<rows.length;i++){
+      k+='<div class="kr">';
+      for(var j=0;j<rows[i].length;j++){
+        var ch=rows[i].charAt(j);
+        if(ch==='+'){k+='<button type="button" class="wide" data-k="ENTER">Enter</button>';}
+        else if(ch==='-'){k+='<button type="button" class="wide" data-k="DEL">Delete</button>';}
+        else{k+='<button type="button" data-k="'+ch+'" class="'+(keyState[ch]||'')+'">'+ch+'</button>';}
+      }
+      k+='</div>';
+    }
+    kb.innerHTML=k;
+  }
+  function press(k){
+    if(done)return;
+    if(k==='DEL'){curr=curr.slice(0,-1);msg.innerHTML='';}
+    else if(k==='ENTER'){
+      if(curr.length<5){msg.innerHTML='Five letters, please';return;}
+      tries.push(curr); var sc=score(curr);
+      for(var i=0;i<5;i++){var ch=curr.charAt(i);if(!keyState[ch]||rank[sc[i]]>rank[keyState[ch]])keyState[ch]=sc[i];}
+      if(curr===ANSWER){done=true;msg.innerHTML='Got it in '+tries.length+'. Rumen: the largest chamber of the ruminant stomach.';}
+      else if(tries.length===6){done=true;msg.innerHTML='Today\'s word was RUMEN. New one tomorrow.';}
+      else{msg.innerHTML='';}
+      curr='';
+      store('hoof-2026-11-28',tries.join(','));
+    }
+    else if(curr.length<5){curr+=k;msg.innerHTML='';}
+    draw();
+  }
+  kb.onclick=function(e){var t=e.target; if(t&&t.getAttribute&&t.getAttribute('data-k'))press(t.getAttribute('data-k'));};
+  document.addEventListener('keydown',function(e){
+    if(ids[cur]!=='puzzle')return;
+    var k=e.key||''; if(k==='Enter')press('ENTER'); else if(k==='Backspace')press('DEL'); else if(/^[a-zA-Z]$/.test(k))press(k.toUpperCase());
+  });
+  var saved=store('hoof-2026-11-28');
+  if(saved){var arr=saved.split(','); for(var s=0;s<arr.length;s++){if(arr[s].length===5){curr=arr[s];press('ENTER');}}}
+  draw();
+})();
+</script>
+</body>
+</html>
