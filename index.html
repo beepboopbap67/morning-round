@@ -306,7 +306,7 @@ button.fill{background:var(--ink);color:var(--bg)}
   };
 
   /* Hoofprint */
-  var ANSWER='FLUKE', tries=[], curr='', done=false;
+  var ANSWER='QUILT', tries=[], curr='', done=false;
   var grid=document.getElementById('grid'), msg=document.getElementById('msg'), kb=document.getElementById('kb');
   var keyState={};
   function score(g){
@@ -345,11 +345,11 @@ button.fill{background:var(--ink);color:var(--bg)}
       if(curr.length<5){msg.innerHTML='Five letters, please';return;}
       tries.push(curr); var sc=score(curr);
       for(var i=0;i<5;i++){var ch=curr.charAt(i);if(!keyState[ch]||rank[sc[i]]>rank[keyState[ch]])keyState[ch]=sc[i];}
-      if(curr===ANSWER){done=true;msg.innerHTML='Got it in '+tries.length+'. Fluke: a parasitic flatworm, or trematode, such as Fasciola hepatica, the liver fluke.';}
-      else if(tries.length===6){done=true;msg.innerHTML='Today\'s word was FLUKE. New one tomorrow.';}
+      if(curr===ANSWER){done=true;msg.innerHTML='Got it in '+tries.length+'. Quilt: a warm bedcover made of padding stitched between layers of fabric.';}
+      else if(tries.length===6){done=true;msg.innerHTML='Today\'s word was QUILT. New one tomorrow.';}
       else{msg.innerHTML='';}
       curr='';
-      store('hoof-2026-11-30',tries.join(','));
+      store('hoof-2026-11-30b',tries.join(','));
     }
     else if(curr.length<5){curr+=k;msg.innerHTML='';}
     draw();
@@ -359,7 +359,7 @@ button.fill{background:var(--ink);color:var(--bg)}
     if(ids[cur]!=='puzzle')return;
     var k=e.key||''; if(k==='Enter')press('ENTER'); else if(k==='Backspace')press('DEL'); else if(/^[a-zA-Z]$/.test(k))press(k.toUpperCase());
   });
-  var saved=store('hoof-2026-11-30');
+  var saved=store('hoof-2026-11-30b');
   if(saved){var arr=saved.split(','); for(var s=0;s<arr.length;s++){if(arr[s].length===5){curr=arr[s];press('ENTER');}}}
   draw();
 })();
