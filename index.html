@@ -251,7 +251,7 @@ button.fill{background:var(--ink);color:var(--bg)}
 <section class="pg" id="puzzle">
   <div class="lab">06 · Puzzle</div>
   <h2>Hoofprint</h2>
-  <p class="dek">Five letters, six tries. A new word every morning.</p>
+  <p class="dek">Six tries. Count the squares for the length. A new word every morning.</p>
   <div class="grid" id="grid" aria-live="polite"></div>
   <div class="msg" id="msg"></div>
   <div class="kb" id="kb"></div>
@@ -307,12 +307,14 @@ button.fill{background:var(--ink);color:var(--bg)}
 
   /* Hoofprint */
   var ANSWER='QUILT', tries=[], curr='', done=false;
+  var L=ANSWER.length;
   var grid=document.getElementById('grid'), msg=document.getElementById('msg'), kb=document.getElementById('kb');
   var keyState={};
   function score(g){
-    var res=['miss','miss','miss','miss','miss'], pool={}, i;
-    for(i=0;i<5;i++){if(g[i]===ANSWER[i]){res[i]='hit';}else{pool[ANSWER[i]]=(pool[ANSWER[i]]||0)+1;}}
-    for(i=0;i<5;i++){if(res[i]!=='hit'&&pool[g[i]]){res[i]='near';pool[g[i]]--;}}
+    var res=[], pool={}, i;
+    for(i=0;i<L;i++){res.push('miss');}
+    for(i=0;i<L;i++){if(g.charAt(i)===ANSWER.charAt(i)){res[i]='hit';}else{pool[ANSWER.charAt(i)]=(pool[ANSWER.charAt(i)]||0)+1;}}
+    for(i=0;i<L;i++){if(res[i]!=='hit'&&pool[g.charAt(i)]){res[i]='near';pool[g.charAt(i)]--;}}
     return res;
   }
   var rank={miss:1,near:2,hit:3};
@@ -320,8 +322,8 @@ button.fill{background:var(--ink);color:var(--bg)}
     var h='';
     for(var r=0;r<6;r++){
       var word=r<tries.length?tries[r]:(r===tries.length?curr:''), sc=r<tries.length?score(tries[r]):null;
-      h+='<div class="row">';
-      for(var c=0;c<5;c++){h+='<div class="cell'+(sc?' '+sc[c]:'')+'">'+(word.charAt(c)||'')+'</div>';}
+      h+='<div class="row" style="grid-template-columns:repeat('+L+',1fr)">';
+      for(var c=0;c<L;c++){h+='<div class="cell'+(sc?' '+sc[c]:'')+'">'+(word.charAt(c)||'')+'</div>';}
       h+='</div>';
     }
     grid.innerHTML=h;
@@ -342,16 +344,16 @@ button.fill{background:var(--ink);color:var(--bg)}
     if(done)return;
     if(k==='DEL'){curr=curr.slice(0,-1);msg.innerHTML='';}
     else if(k==='ENTER'){
-      if(curr.length<5){msg.innerHTML='Five letters, please';return;}
+      if(curr.length<L){msg.innerHTML=L+' letters, please';return;}
       tries.push(curr); var sc=score(curr);
-      for(var i=0;i<5;i++){var ch=curr.charAt(i);if(!keyState[ch]||rank[sc[i]]>rank[keyState[ch]])keyState[ch]=sc[i];}
+      for(var i=0;i<L;i++){var ch=curr.charAt(i);if(!keyState[ch]||rank[sc[i]]>rank[keyState[ch]])keyState[ch]=sc[i];}
       if(curr===ANSWER){done=true;msg.innerHTML='Got it in '+tries.length+'. Quilt: a warm bedcover made of padding stitched between layers of fabric.';}
       else if(tries.length===6){done=true;msg.innerHTML='Today\'s word was QUILT. New one tomorrow.';}
       else{msg.innerHTML='';}
       curr='';
       store('hoof-2026-11-30b',tries.join(','));
     }
-    else if(curr.length<5){curr+=k;msg.innerHTML='';}
+    else if(curr.length<L){curr+=k;msg.innerHTML='';}
     draw();
   }
   kb.onclick=function(e){var t=e.target; if(t&&t.getAttribute&&t.getAttribute('data-k'))press(t.getAttribute('data-k'));};
@@ -360,7 +362,7 @@ button.fill{background:var(--ink);color:var(--bg)}
     var k=e.key||''; if(k==='Enter')press('ENTER'); else if(k==='Backspace')press('DEL'); else if(/^[a-zA-Z]$/.test(k))press(k.toUpperCase());
   });
   var saved=store('hoof-2026-11-30b');
-  if(saved){var arr=saved.split(','); for(var s=0;s<arr.length;s++){if(arr[s].length===5){curr=arr[s];press('ENTER');}}}
+  if(saved){var arr=saved.split(','); for(var s=0;s<arr.length;s++){if(arr[s].length===L){curr=arr[s];press('ENTER');}}}
   draw();
 })();
 </script>
